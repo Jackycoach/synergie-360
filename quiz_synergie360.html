@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✦ Synergie 360™ — Découvre ton Profil</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#C9A84C;--gold-light:#E8D49A;--gold-dim:rgba(201,168,76,0.12);
+  --bg:#0A0A0A;--surface:#111;--surface2:#181818;
+  --text:#F5F2EB;--text-dim:rgba(245,242,235,0.55);--text-faint:rgba(245,242,235,0.3);
+  --border:rgba(201,168,76,0.2);
+}
+html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif}
+
+/* ── HEADER ── */
+.header{text-align:center;padding:48px 20px 32px;border-bottom:1px solid var(--border)}
+.header-badge{font-size:11px;letter-spacing:4px;color:var(--gold);text-transform:uppercase;margin-bottom:14px;display:block}
+.header h1{font-family:'Cormorant Garamond',serif;font-size:clamp(30px,5vw,46px);font-weight:400;color:var(--text);line-height:1.1;margin-bottom:10px}
+.header h1 span{color:var(--gold);font-style:italic}
+.header p{color:var(--text-dim);font-size:14px;max-width:480px;margin:0 auto}
+
+/* ── PROGRESS ── */
+.progress-wrap{max-width:540px;margin:28px auto 0;padding:0 20px}
+.progress-bar-bg{height:2px;background:rgba(255,255,255,0.06);border-radius:2px}
+.progress-bar{height:2px;background:var(--gold);border-radius:2px;transition:width 0.4s ease;width:0%}
+.progress-label{display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--text-faint);letter-spacing:1px}
+
+/* ── QUIZ WRAPPER ── */
+.quiz{max-width:580px;margin:0 auto;padding:32px 20px 60px}
+
+/* ── QUESTION CARD ── */
+.question-card{display:none;animation:fadeUp 0.35s ease}
+.question-card.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+.q-num{font-size:11px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:14px}
+.q-text{font-family:'Cormorant Garamond',serif;font-size:clamp(20px,3.5vw,26px);font-weight:400;line-height:1.35;color:var(--text);margin-bottom:28px}
+
+/* ── OPTIONS ── */
+.options{display:flex;flex-direction:column;gap:12px}
+.option{
+  background:var(--surface);
+  border:1px solid rgba(255,255,255,0.06);
+  border-radius:10px;
+  padding:16px 20px;
+  cursor:pointer;
+  transition:all 0.2s;
+  display:flex;align-items:center;gap:14px;
+  font-size:14px;color:var(--text-dim);line-height:1.5;
+}
+.option:hover{border-color:var(--gold);background:var(--gold-dim);color:var(--text)}
+.option.selected{border-color:var(--gold);background:var(--gold-dim);color:var(--text)}
+.option-dot{
+  width:18px;height:18px;border-radius:50%;
+  border:1px solid rgba(201,168,76,0.4);
+  flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;
+}
+.option.selected .option-dot{background:var(--gold);border-color:var(--gold)}
+.option.selected .option-dot::after{content:'';width:6px;height:6px;background:#0A0A0A;border-radius:50%;display:block}
+
+/* ── NAV BUTTONS ── */
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:32px;gap:12px}
+.btn{
+  padding:13px 28px;border-radius:8px;font-size:13px;font-weight:500;
+  letter-spacing:1px;cursor:pointer;border:none;transition:all 0.2s;
+  font-family:'DM Sans',sans-serif;
+}
+.btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.1);color:var(--text-dim)}
+.btn-ghost:hover{border-color:rgba(255,255,255,0.25);color:var(--text)}
+.btn-gold{background:var(--gold);color:#0A0A0A;font-weight:600}
+.btn-gold:hover{background:var(--gold-light)}
+.btn-gold:disabled{opacity:0.35;cursor:not-allowed}
+
+/* ── FORM EMAIL ── */
+.form-step{display:none;animation:fadeUp 0.35s ease}
+.form-step.active{display:block}
+.form-title{font-family:'Cormorant Garamond',serif;font-size:clamp(22px,4vw,30px);font-weight:400;color:var(--gold);margin-bottom:8px}
+.form-sub{color:var(--text-dim);font-size:14px;margin-bottom:28px;line-height:1.6}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12px;letter-spacing:1.5px;color:var(--text-dim);text-transform:uppercase;margin-bottom:8px}
+.field input{
+  width:100%;background:var(--surface);border:1px solid rgba(255,255,255,0.08);
+  border-radius:8px;padding:13px 16px;font-size:15px;color:var(--text);
+  font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s;
+}
+.field input:focus{border-color:var(--gold)}
+.field input::placeholder{color:var(--text-faint)}
+
+/* ── RESULT ── */
+.result-step{display:none;animation:fadeUp 0.45s ease}
+.result-step.active{display:block;text-align:center}
+
+.crystal-wrap{margin:8px auto 24px;width:90px;height:90px;position:relative}
+.crystal-svg{width:90px;height:90px;filter:drop-shadow(0 0 18px rgba(201,168,76,0.5))}
+
+.result-label{font-size:11px;letter-spacing:4px;color:var(--gold);text-transform:uppercase;margin-bottom:10px}
+.result-name{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,6vw,44px);font-weight:600;color:var(--text);margin-bottom:6px}
+.result-tagline{font-family:'Cormorant Garamond',serif;font-size:18px;font-style:italic;color:var(--gold-light);margin-bottom:28px}
+
+.result-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:24px 28px;margin-bottom:16px;text-align:left;
+}
+.result-card-title{font-size:11px;letter-spacing:2.5px;color:var(--gold);text-transform:uppercase;margin-bottom:10px}
+.result-card p{font-size:14.5px;color:var(--text-dim);line-height:1.7}
+.result-card p strong{color:var(--text)}
+
+.program-box{
+  background:linear-gradient(135deg,rgba(201,168,76,0.1),rgba(201,168,76,0.04));
+  border:1px solid var(--gold);border-radius:14px;padding:24px 28px;margin-bottom:24px;text-align:left;
+}
+.program-box-title{font-size:11px;letter-spacing:2.5px;color:var(--gold);text-transform:uppercase;margin-bottom:12px}
+.program-tag{
+  display:inline-block;background:var(--gold);color:#0A0A0A;
+  font-size:11px;font-weight:700;letter-spacing:1.5px;padding:4px 12px;
+  border-radius:4px;margin-bottom:12px;text-transform:uppercase;
+}
+.program-box p{font-size:14.5px;color:var(--text);line-height:1.7}
+
+.cta-section{margin-top:8px}
+.cta-section p{font-size:13px;color:var(--text-faint);margin-bottom:14px}
+.btn-cta{
+  display:inline-block;background:var(--gold);color:#0A0A0A;
+  font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  text-decoration:none;padding:16px 36px;border-radius:8px;
+  transition:background 0.2s;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;
+}
+.btn-cta:hover{background:var(--gold-light)}
+
+/* ── FOOTER ── */
+.footer{text-align:center;padding:24px;font-size:12px;color:var(--text-faint);border-top:1px solid rgba(255,255,255,0.04)}
+.footer a{color:var(--gold);text-decoration:none}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span class="header-badge">✦ Quiz de personnalité</span>
+  <h1>Découvre ton <span>Profil</span><br>Synergie 360™</h1>
+  <p>12 questions · 3 minutes · Résultat instantané</p>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-bar-bg"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="progress-label">
+    <span id="progressText">Question 1 sur 12</span>
+    <span id="progressPct">0%</span>
+  </div>
+</div>
+
+<div class="quiz" id="quizContainer">
+
+  <!-- ═══════════════════════════════
+       QUESTIONS
+  ══════════════════════════════════ -->
+
+  <!-- Q1 -->
+  <div class="question-card active" data-q="0">
+    <div class="q-num">Question 01 / 12</div>
+    <div class="q-text">Quand tu commences un nouveau programme fitness, qu'est-ce qui te motive le plus ?</div>
+    <div class="options">
+      <div class="option" data-profile="E"><div class="option-dot"></div>Comprendre la logique derrière chaque exercice et avoir un plan précis</div>
+      <div class="option" data-profile="P"><div class="option-dot"></div>Me sentir soutenue et faire partie d'une communauté bienveillante</div>
+      <div class="option" data-profile="R"><div class="option-dot"></div>Voir des résultats concrets et relever des défis qui me poussent à bout</div>
+      <div class="option" data-profile="S"><div class="option-dot"></div>Essayer des activités variées et ne jamais faire deux fois la même chose</div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="question-card" data-q="1">
+    <div class="q-num">Question 02 / 12</div>
+    <div class="q-text">Face à une situation stressante au travail, tu as tendance à…</div>
+    <div class="options">
+      <div class="option" data-profile="E"><div class="option-dot"></div>Analyser le problème calmement et trouver une solution structurée</div>
+      <div class="option" data-profile="P"><div class="option-dot"></div>Chercher à en parler avec quelqu'un de confiance pour décompresser</div>
+      <div class="option" data-profile="R"><div class="option-dot"></div>Prendre le contrôle et agir immédiatement pour résoudre la situation</div>
+      <div class="option" data-profile="S"><div class="option-dot"></div>Te changer les idées en sortant, en bougeant ou en faisant quelque chose de créatif</div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="question-card" data-q="2">
+    <div class="q-num">Question 03 / 12</div>
+    <div class="q-text">Quel type d'entraînement t'attire le plus naturellement ?</div>
+    <div class="options">
+      <div class="option" data-profile="E"><div class="option-dot"></div>Un programme progressif bien planifié avec des objectifs mesurables chaque semaine</div>
+      <div class="option" data-profile="P"><div class="option-dot"></div>Des cours collectifs ou du coaching personnalisé avec un vrai suivi humain</div>
+      <div class="option" data-profile="R"><div class="option-dot"></div>Des séances intenses (HIIT, crossfit, compétition) qui te donnent tout donner</div>
+      <div class="option" data-profile="S"><div class="option-dot"></div>Des activités fun et variées : danse, pilates, randonnée, natation…</div>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="question-card" data-q="3">
+    <div class="q-num">Question 04 / 12</div>
+    <div class="q-text">Ce qui t'a fait abandonner un programme dans le passé, c'est surtout…</div>
+    <div class="options">
+      <div class="option" data-profile="E"><div class="option-dot"></div>L'absence de résultats clairs ou un plan qui manquait de cohérence</div>
+      <div class="option" data-profile="P"><div class="option-dot"></div>Le manque d'encouragement ou te sentir seule dans ta démarche</div>
+      <div class="option" data-profile="R"><div class="option-dot"></div>Des objectifs trop mous ou un rythme pas assez challengeant</div>
+      <div class="option" data-profile="S"><div class="option-dot"></div>La routine et la répétition qui devenait ennuyeuse</div>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="question-card" data-q="4">
+    <div class="q-num">Question 05 / 12</div>
+    <div class="q-text">Par rapport à ton alimentation, tu te reconnais plutôt dans…</div>
+    <div class="options">
+      <div class="option" data-profile="E"><div class="option-dot"></div>J'ai besoin de comprendre pourquoi chaque aliment est bon ou mauvais pour moi</div>
+      <div class="option" data-profile="P"><div class="option-dot"></div>Je mange mieux quand je me sens bien entourée et sans pression</div>
+      <div class="option" data-profile="R"><div class="option-dot"></div>Je suis capable de stricte discipline quand j'ai un objectif précis en tête</div>
+      <div class="option" data-profile="S"><div class="option-dot"></div>J'ai besoin de plaisir et de variété dans mon assiette, les régimes stricts me tuent</div>
+    </div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="question-card" data-q="5">
+    <div class="q-num">Question 06 / 12</div>
+    <div class="q-text">Quand tu atteins un objectif important, tu ressens surtout…</div>
+    <div class="options">
+      <div class="option" data-profile="E"><div class="option-dot"></div>La satisfaction d'avoir suivi le plan exactement comme prévu</div>
+      <div class="option" data-profile="P"><div class="option-dot"></div>L'envie de partager cette victoire avec tes proches ou ton coach</div>
+      <div class="option" data-profile="R"><div class="option-dot"></div>Une fierté intense et l'envie de te fixer immédiatement un objectif encore plus grand</div>
+      <div class="option" data-profile="S"><div class="option-dot"></div>Un sentiment de liberté et d'accomplissement, comme si tout était possible</div>
+    </div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="question-card" data-q="6">
+    <div class="q-num">Question 07 / 12</div>
+    <div class="q-text">En matière de perte de poids, ce qui compte le plus pour toi c'est…</div>
+    <div class="options">
+      <div class="option" data-profile="E"><div class="option-dot"></div>Un plan détaillé avec des étapes claires, des métriques et un suivi hebdomadaire</div>
+      <div class="option" data-profile="P"><div class="option-dot"></div>Une approche douce et bienveillante, sans jugement, avec du soutien régulier</div>
+      <div class="option" data-profile="R"><div class="option-dot"></div>Des résultats visibles et rapides, avec des défis pour maintenir la motivation</div>
+      <div class="option" data-profile="S"><div class="option-dot"></div>Une méthode qui s'adapte à moi, variée et que je n'ai pas l'impression de subir</div>
+    </div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="question-card" data-q="7">
+    <div class="q-num">Question 08 / 12</div>
+    <div class="q-text">Les autres te décrivent généralement comme…</div>
+    <div class="options">
+      <div class="option" data-profile="E"><div class="option-dot"></div>Rigoureuse, réfléchie, organisée, qui aime comprendre les choses en profondeur</div>
+      <div class="option" data-profile="P"><div class="option-dot"></div>Chaleureuse, à l'écoute, loyale, qui met les relations humaines au premier plan</div>
+      <div class="option" data-profile="R"><div class="option-dot"></div>Déterminée, ambitieuse, leader, qui n'a pas peur d'aller chercher ce qu'elle veut</div>
+      <div class="option" data-profile="S"><div class="option-dot"></div>Créative, spontanée, enthousiaste, qui aime la vie et les nouvelles expériences</div>
+    </div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="question-card" data-q="8">
+    <div class="q-num">Question 09 / 12</div>
+    <div class="q-text">Si tu avais un coach idéal, il serait surtout…</div>
+    <div class="options">
+      <div class="option" data-profile="E"><div class="option-dot"></div>Expert, précis, qui m'explique tout avec des preuves et m'envoie des bilans détaillés</div>
+      <div class="option" data-profile="P"><div class="option-dot"></div>Empathique, disponible, qui m'encourage et m'accompagne sans jamais me juger</div>
+      <div class="option" data-profile="R"><div class="option-dot"></div>Exigeant, direct, qui me challenge et me pousse à donner le meilleur de moi-même</div>
+      <div class="option" data-profile="S"><div class="option-dot"></div>Dynamique, créatif, qui renouvelle constamment les activités et rend tout fun</div>
+    </div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="question-card" data-q="9">
+    <div class="q-num">Question 10 / 12</div>
+    <div class="q-text">Ton rapport à la discipline au quotidien ressemble plutôt à…</div>
+    <div class="options">
+      <div class="option" data-profile="E"><div class="option-dot"></div>J'ai besoin d'un système clair et de comprendre pourquoi chaque habitude est importante</div>
+      <div class="option" data-profile="P"><div class="option-dot"></div>Je tiens mieux mes engagements quand je me sens soutenue et pas seule</div>
+      <div class="option" data-profile="R"><div class="option-dot"></div>Quand j'ai décidé quelque chose, je m'y tiens avec une volonté de fer</div>
+      <div class="option" data-profile="S"><div class="option-dot"></div>Je suis discipline si ça reste fun et que j'y trouve du plaisir</div>
+    </div>
+  </div>
+
+  <!-- Q11 -->
+  <div class="question-card" data-q="10">
+    <div class="q-num">Question 11 / 12</div>
+    <div class="q-text">Le soir après une journée difficile, tu préfères…</div>
+    <div class="options">
+      <div class="option" data-profile="E"><div class="option-dot"></div>Planifier ta semaine, lire, te recentrer sur tes objectifs</div>
+      <div class="option" data-profile="P"><div class="option-dot"></div>Appeler une amie, passer du temps en famille, te sentir entourée</div>
+      <div class="option" data-profile="R"><div class="option-dot"></div>Faire une séance de sport pour évacuer le stress et te sentir forte</div>
+      <div class="option" data-profile="S"><div class="option-dot"></div>Essayer une nouvelle recette, regarder quelque chose d'inspirant, te faire plaisir</div>
+    </div>
+  </div>
+
+  <!-- Q12 -->
+  <div class="question-card" data-q="11">
+    <div class="q-num">Question 12 / 12</div>
+    <div class="q-text">La phrase qui te ressemble le plus dans ta transformation :</div>
+    <div class="options">
+      <div class="option" data-profile="E"><div class="option-dot"></div>« Je veux comprendre comment mon corps fonctionne pour optimiser chaque effort »</div>
+      <div class="option" data-profile="P"><div class="option-dot"></div>« Je veux me sentir bien dans ma peau, soutenue, sans pression ni jugement »</div>
+      <div class="option" data-profile="R"><div class="option-dot"></div>« Je veux des résultats concrets et je suis prête à tout donner pour y arriver »</div>
+      <div class="option" data-profile="S"><div class="option-dot"></div>« Je veux retrouver de l'énergie et du plaisir dans mon quotidien, sans me restreindre »</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════
+       FORMULAIRE EMAIL
+  ══════════════════════════════════ -->
+  <div class="form-step" id="formStep">
+    <div class="q-num">Presque terminé ✦</div>
+    <div class="form-title">Reçois ton profil<br>complet par email</div>
+    <div class="form-sub">Entre tes coordonnées pour découvrir ton profil Synergie 360™ et les recommandations personnalisées pour ta perte de poids.</div>
+    <div class="field">
+      <label>Ton prénom</label>
+      <input type="text" id="inputPrenom" placeholder="Marie" autocomplete="given-name">
+    </div>
+    <div class="field">
+      <label>Ton adresse email</label>
+      <input type="email" id="inputEmail" placeholder="marie@email.com" autocomplete="email">
+    </div>
+    <div style="margin-top:24px">
+      <button class="btn btn-gold" id="btnReveal" onclick="revealResult()" style="width:100%;font-size:14px;padding:16px">
+        Révéler mon profil ✦
+      </button>
+    </div>
+    <p style="font-size:11px;color:var(--text-faint);margin-top:12px;text-align:center">Tes données sont confidentielles et ne seront jamais partagées.</p>
+  </div>
+
+  <!-- ═══════════════════════════════
+       RÉSULTAT
+  ══════════════════════════════════ -->
+  <div class="result-step" id="resultStep">
+
+    <div class="crystal-wrap">
+      <svg class="crystal-svg" viewBox="0 0 90 90" id="crystalSvg">
+        <defs>
+          <radialGradient id="cg" cx="50%" cy="40%">
+            <stop offset="0%" stop-color="#E8D49A"/>
+            <stop offset="60%" stop-color="#C9A84C"/>
+            <stop offset="100%" stop-color="#8B6A1F"/>
+          </radialGradient>
+        </defs>
+        <polygon points="45,8 78,30 72,65 45,78 18,65 12,30" fill="url(#cg)" opacity="0.9"/>
+        <polygon points="45,8 78,30 45,52" fill="rgba(255,255,255,0.12)"/>
+        <polygon points="45,52 78,30 72,65 45,78" fill="rgba(0,0,0,0.15)"/>
+        <polygon points="45,52 12,30 18,65 45,78" fill="rgba(0,0,0,0.08)"/>
+        <line x1="45" y1="8" x2="45" y2="78" stroke="rgba(255,255,255,0.2)" stroke-width="0.5"/>
+        <text x="45" y="51" text-anchor="middle" font-size="20" id="crystalEmoji">💎</text>
+      </svg>
+    </div>
+
+    <div class="result-label">Ton profil Synergie 360™</div>
+    <div class="result-name" id="resultName">Profil Ruby</div>
+    <div class="result-tagline" id="resultTagline">La Guerrière des Objectifs</div>
+
+    <div class="result-card">
+      <div class="result-card-title">✦ Qui tu es</div>
+      <p id="resultDesc">Description du profil</p>
+    </div>
+
+    <div class="program-box">
+      <div class="program-box-title">✦ Programme recommandé pour ta perte de poids</div>
+      <div class="program-tag" id="programTag">Programme Intensif</div>
+      <p id="programDesc">Description du programme</p>
+    </div>
+
+    <div class="cta-section">
+      <p>Prête à commencer ta transformation avec Synergie 360™ ?</p>
+      <a href="https://calendly.com/jackytran-coach/appel-bilan-et-rdv" class="btn-cta">
+        Réserver ma session découverte →
+      </a>
+      <p style="margin-top:12px;font-size:12px;color:var(--text-faint)">Session gratuite · 30 minutes · Sans engagement</p>
+    </div>
+
+  </div>
+
+  <!-- NAV BUTTONS -->
+  <div class="nav" id="navButtons">
+    <button class="btn btn-ghost" id="btnPrev" onclick="prevQ()" style="display:none">← Précédent</button>
+    <button class="btn btn-gold" id="btnNext" onclick="nextQ()" disabled>Suivant →</button>
+  </div>
+
+</div>
+
+<div class="footer">
+  ✦ Synergie 360™ · <a href="mailto:jackytran.coach@gmail.com">jackytran.coach@gmail.com</a>
+</div>
+
+<script>
+// ── DATA PROFILES ──────────────────────────────────────────────
+const PROFILES = {
+  E: {
+    name: "Profil Émeraude",
+    emoji: "💚",
+    tagline: "L'Analyste Stratégique",
+    desc: "Tu es une femme de tête. Tu as besoin de <strong>comprendre le pourquoi</strong> avant d'agir. Tu adores quand tout est logique, structuré et mesurable. Ta force : tu es rigoureuse et méthodique. Ton défi : ne pas te perdre dans l'analyse au détriment de l'action.",
+    programTag: "Programme Structuré & Précis",
+    programDesc: "Tu as besoin d'un programme <strong>clair, progressif et mesurable</strong>. Plan alimentaire détaillé avec explications scientifiques, séances de sport structurées semaine par semaine, bilans hebdomadaires avec métriques. Synergie 360™ te donne le cadre logique dont tu as besoin pour perdre du poids durablement sans te fier au hasard.",
+    mailTag: "Emeraude"
+  },
+  P: {
+    name: "Profil Perle",
+    emoji: "🤍",
+    tagline: "La Connectrice Humaine",
+    desc: "Tu es une femme de cœur. Tu avances <strong>grâce aux relations humaines</strong> et au sentiment d'être soutenue. Tu es loyale, chaleureuse et tu donnes énormément aux autres. Ta force : ta capacité à créer du lien et à tenir dans la durée. Ton défi : apprendre à te mettre en priorité.",
+    programTag: "Programme Accompagné & Bienveillant",
+    programDesc: "Tu as besoin d'un programme avec un <strong>accompagnement humain fort</strong>. Coaching personnalisé avec suivi régulier, encouragements concrets, communauté de femmes qui se soutiennent. Synergie 360™ t'offre le cadre bienveillant dont tu as besoin pour ne plus te sentir seule dans ta transformation.",
+    mailTag: "Perle"
+  },
+  R: {
+    name: "Profil Ruby",
+    emoji: "❤️",
+    tagline: "La Guerrière des Objectifs",
+    desc: "Tu es une femme d'action. Tu es <strong>déterminée, compétitive</strong> et tu n'aimes pas perdre ton temps. Quand tu décides quelque chose, tu vas jusqu'au bout. Ta force : ton mental d'acier et ta capacité à te dépasser. Ton défi : trouver l'équilibre entre performance et récupération.",
+    programTag: "Programme Intensif & Challengeant",
+    programDesc: "Tu as besoin d'un programme <strong>intensif avec des objectifs chiffrés</strong>. Séances HIIT et renforcement musculaire qui te poussent à bout, défis hebdomadaires, suivi des performances. Synergie 360™ te propose le niveau d'exigence dont tu as besoin pour transformer ton corps rapidement et durablement.",
+    mailTag: "Ruby"
+  },
+  S: {
+    name: "Profil Saphir",
+    emoji: "💙",
+    tagline: "L'Énergie Créative",
+    desc: "Tu es une femme de plaisir. Tu avances quand tu <strong>t'amuses et te sens libre</strong>. Tu as une énergie débordante et une créativité naturelle. Ta force : ton enthousiasme et ta capacité à rendre tout fun. Ton défi : maintenir la constance quand l'excitation de la nouveauté s'estompe.",
+    programTag: "Programme Varié & Plaisant",
+    programDesc: "Tu as besoin d'un programme <strong>varié, créatif et jamais ennuyeux</strong>. Activités physiques multiples (danse, pilates, circuits), recettes savoureuses et flexibles, routines qui se renouvellent. Synergie 360™ te propose un chemin vers la perte de poids où le plaisir est au cœur de la méthode.",
+    mailTag: "Saphir"
+  }
+};
+
+// ── STATE ──────────────────────────────────────────────────────
+let current = 0;
+let answers = new Array(12).fill(null); // profile char per question
+const TOTAL = 12;
+
+// ── INIT ───────────────────────────────────────────────────────
+document.querySelectorAll('.option').forEach(opt => {
+  opt.addEventListener('click', function() {
+    const card = this.closest('.question-card');
+    card.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+    this.classList.add('selected');
+    answers[current] = this.dataset.profile;
+    document.getElementById('btnNext').disabled = false;
+  });
+});
+
+// ── NAVIGATION ─────────────────────────────────────────────────
+function showQ(idx) {
+  document.querySelectorAll('.question-card').forEach((c,i) => {
+    c.classList.toggle('active', i === idx);
+  });
+  document.getElementById('formStep').classList.remove('active');
+  document.getElementById('resultStep').classList.remove('active');
+  document.getElementById('navButtons').style.display = 'flex';
+
+  // Restore selection
+  const card = document.querySelectorAll('.question-card')[idx];
+  if (answers[idx]) {
+    card.querySelectorAll('.option').forEach(o => {
+      o.classList.toggle('selected', o.dataset.profile === answers[idx]);
+    });
+    document.getElementById('btnNext').disabled = false;
+  } else {
+    card.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+    document.getElementById('btnNext').disabled = true;
+  }
+
+  document.getElementById('btnPrev').style.display = idx > 0 ? 'inline-block' : 'none';
+  document.getElementById('btnNext').textContent = idx < TOTAL - 1 ? 'Suivant →' : 'Voir mon résultat →';
+
+  updateProgress(idx);
+}
+
+function nextQ() {
+  if (!answers[current]) return;
+  if (current < TOTAL - 1) {
+    current++;
+    showQ(current);
+  } else {
+    showForm();
+  }
+}
+
+function prevQ() {
+  if (current > 0) {
+    current--;
+    showQ(current);
+  }
+}
+
+function showForm() {
+  document.querySelectorAll('.question-card').forEach(c => c.classList.remove('active'));
+  document.getElementById('formStep').classList.add('active');
+  document.getElementById('navButtons').style.display = 'none';
+  updateProgress(TOTAL);
+}
+
+function updateProgress(idx) {
+  const pct = Math.round((idx / TOTAL) * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressText').textContent =
+    idx < TOTAL ? `Question ${idx+1} sur ${TOTAL}` : 'Calcul du profil…';
+}
+
+// ── SCORING ────────────────────────────────────────────────────
+function calcProfile() {
+  const scores = {E:0, P:0, R:0, S:0};
+  answers.forEach(a => { if(a) scores[a]++ });
+  return Object.entries(scores).sort((a,b) => b[1]-a[1])[0][0];
+}
+
+// ── REVEAL RESULT ──────────────────────────────────────────────
+function revealResult() {
+  const prenom = document.getElementById('inputPrenom').value.trim();
+  const email = document.getElementById('inputEmail').value.trim();
+  if (!email || !email.includes('@')) {
+    document.getElementById('inputEmail').focus();
+    document.getElementById('inputEmail').style.borderColor = '#E74C3C';
+    return;
+  }
+
+  const key = calcProfile();
+  const p = PROFILES[key];
+
+  // Fill result UI
+  document.getElementById('resultName').textContent = p.name;
+  document.getElementById('resultTagline').textContent = p.tagline;
+  document.getElementById('resultDesc').innerHTML = p.desc;
+  document.getElementById('programTag').textContent = p.programTag;
+  document.getElementById('programDesc').innerHTML = p.programDesc;
+  document.getElementById('crystalEmoji').textContent = p.emoji;
+
+  // Color crystal by profile
+  const colors = {E:'#4CAF50,#2E7D32',P:'#E8D49A,#C9A84C',R:'#EF5350,#B71C1C',S:'#42A5F5,#1565C0'};
+  const [c1,c2] = colors[key].split(',');
+  document.querySelector('#cg stop:first-child').setAttribute('stop-color',c1);
+  document.querySelector('#cg stop:nth-child(2)').setAttribute('stop-color', c2);
+
+  // Show result
+  document.getElementById('formStep').classList.remove('active');
+  document.getElementById('resultStep').classList.add('active');
+  document.getElementById('navButtons').style.display = 'none';
+  updateProgress(TOTAL);
+
+  // Send to MailerLite via hidden form (webhook or email link)
+  sendToCoach(prenom, email, p.name, p.mailTag);
+}
+
+// ── SEND TO COACH ──────────────────────────────────────────────
+// Construit un lien mailto qui s'ouvre en arrière-plan pour notifier Jacky
+function sendToCoach(prenom, email, profileName, profileTag) {
+  const scores = {E:0, P:0, R:0, S:0};
+  answers.forEach(a => { if(a) scores[a]++ });
+
+  const body = encodeURIComponent(
+    `Nouveau lead Synergie 360™\n\n` +
+    `Prénom : ${prenom || 'Non renseigné'}\n` +
+    `Email  : ${email}\n` +
+    `Profil : ${profileName} (${profileTag})\n\n` +
+    `Scores : Émeraude=${scores.E} | Perle=${scores.P} | Ruby=${scores.R} | Saphir=${scores.S}\n\n` +
+    `→ Ajouter dans MailerLite : groupe "Synergie 360 – Prospects"`
+  );
+
+  // Crée un lien invisible et clique dessus pour envoyer
+  const link = document.createElement('a');
+  link.href = `mailto:jackytran.coach@gmail.com?subject=Nouveau%20profil%20${encodeURIComponent(profileTag)}&body=${body}`;
+  link.style.display = 'none';
+  document.body.appendChild(link);
+  link.click();
+  setTimeout(() => document.body.removeChild(link), 1000);
+}
+</script>
+</body>
+</html>
